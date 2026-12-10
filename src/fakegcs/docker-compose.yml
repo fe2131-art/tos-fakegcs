@@ -1,0 +1,168 @@
+version: "3.8"
+
+services:
+  __APP_ID__:
+    # Official fake-gcs-server
+    # image (fsouza/fake-gcs-server
+    # on Docker Hub, the project's
+    # own image), version-pinned
+    # to the 1.56.1 tag for amd64
+    # and arm64 (verified from
+    # the Docker Hub API; 1.56.1
+    # is the latest stable tag),
+    # not latest. The image is
+    # bundled unmodified.
+    # fake-gcs-server is
+    # BSD-2-Clause licensed and
+    # its name belongs to its
+    # owner; Google and Google
+    # Cloud Storage are trademarks
+    # of Google (see the .lang,
+    # disclosed in all 26
+    # languages). It is a local
+    # emulator of the Google
+    # Cloud Storage JSON API for
+    # development and testing, in
+    # one container on this one
+    # port. It has no web
+    # interface: opening the port
+    # in a browser returns 404,
+    # point a client library's
+    # emulator host at it instead
+    # (verified live). No external
+    # database is used: buckets
+    # and objects live in the TOS
+    # data folder (below).
+    image: fsouza/fake-gcs-server:1.56.1
+    container_name: __APP_ID__
+    restart: unless-stopped
+    user: "0:0"
+    volumes:
+      - /Volume1/DockerAppData/__APP_ID__/data:/data
+    ports:
+      - "18332:4443"
+    environment:
+      - TZ=${TZ:-Asia/Shanghai}
+    # API port only (4443 inside
+    # the container; clients use
+    # http://<NAS>:18332/ as the
+    # storage emulator host). The
+    # connection is unencrypted
+    # plain HTTP and there is NO
+    # authentication at all:
+    # anyone who can reach the
+    # port can read, write and
+    # delete every bucket and
+    # object, and signed URLs are
+    # not validated. Use it only
+    # on a trusted LAN for
+    # development and testing,
+    # never expose it to the
+    # internet, and never store
+    # real data or real Google
+    # credentials in it; clients
+    # use dummy credentials (see
+    # the .lang, disclosed in all
+    # 26 languages). No fixed or
+    # default credential is
+    # packaged because upstream
+    # has no credential mechanism
+    # to generate one for.
+    # Entrypoint flags, measured
+    # live: the filesystem
+    # backend stores buckets and
+    # objects under /data/storage
+    # in the TOS data folder (the
+    # image default /storage
+    # would not persist), the
+    # seed directory /data/seed
+    # may hold bucket folders to
+    # preload and need not exist,
+    # and plain HTTP replaces the
+    # upstream self-signed HTTPS
+    # default so LAN clients need
+    # no certificate bypass.
+    # external-url is set to
+    # http://127.0.0.1:18332: the
+    # resumable-upload Location
+    # header follows the client's
+    # own Host header, so it
+    # already carries the NAS
+    # address and host port
+    # 18332 (verified live with a
+    # LAN Host header), while the
+    # selfLink/mediaLink metadata
+    # fields use external-url and
+    # therefore point at loopback
+    # on the correct host port;
+    # LAN clients should build
+    # download URLs from the
+    # emulator host they already
+    # use. Deleting the data
+    # folder deletes all buckets
+    # and objects.
+    # Privacy: anyone who can
+    # read the app data folder
+    # can read every bucket and
+    # object; protect and back it
+    # up (disclosed in all 26
+    # languages).
+    # Third-party API disclosure:
+    # this package sends no data
+    # to third-party APIs and
+    # never connects to Google;
+    # no analytics or telemetry
+    # is sent (disclosed in all
+    # 26 languages).
+    # user: "0:0" is DELIBERATE.
+    # The image declares no User
+    # on either architecture
+    # (root is its own default)
+    # and the server must create
+    # its storage directory
+    # (mode 0700) inside the TOS
+    # data folder, which may be
+    # root-owned. This root
+    # exemption is disclosed in
+    # the .lang in all 26
+    # languages and in the
+    # submission Remarks.
+    entrypoint:
+      - /bin/fake-gcs-server
+      - -backend
+      - filesystem
+      - -filesystem-root
+      - /data/storage
+      - -data
+      - /data/seed
+      - -scheme
+      - http
+      - -host
+      - 0.0.0.0
+      - -port
+      - "4443"
+      - -external-url
+      - http://127.0.0.1:18332
+    healthcheck:
+      # HTTP probe of the bucket
+      # list endpoint using the
+      # image's own busybox wget
+      # (the image has no curl):
+      # exits 0 only when the API
+      # answers, non-zero on
+      # connection failure (both
+      # verified live, including a
+      # wrong port). Proxy
+      # variables are unset first
+      # so the probe always goes
+      # directly to loopback.
+      test: ["CMD-SHELL", "unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; wget -q -O /dev/null http://127.0.0.1:4443/storage/v1/b"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+x-app-meta:
+  web:
+    port: 18332
+    protocol: http
