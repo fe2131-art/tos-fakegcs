@@ -36,7 +36,11 @@ services:
     image: fsouza/fake-gcs-server:1.56.1
     container_name: __APP_ID__
     restart: unless-stopped
-    user: "0:0"
+    user: "1000:1000"
+    # Non-root (V1 rectification, 2026-12-14): the server only
+    # writes to the TOS data folder (/data), which the TOS
+    # installer chowns to UID 1000, and listens on 4443
+    # (>= 1024), so no root step is needed.
     volumes:
       - /Volume1/DockerAppData/__APP_ID__/data:/data
     ports:
@@ -114,19 +118,13 @@ services:
     # no analytics or telemetry
     # is sent (disclosed in all
     # 26 languages).
-    # user: "0:0" is DELIBERATE.
-    # The image declares no User
-    # on either architecture
-    # (root is its own default)
-    # and the server must create
-    # its storage directory
-    # (mode 0700) inside the TOS
-    # data folder, which may be
-    # root-owned. This root
-    # exemption is disclosed in
-    # the .lang in all 26
-    # languages and in the
-    # submission Remarks.
+    # user: "1000:1000" — non-root (V1 rectification, 2026-12-14).
+    # The image declares no User (root is its own default),
+    # but the server only creates its storage inside the TOS
+    # data folder (/data), which the TOS installer chowns to
+    # UID 1000, so a non-root user can write there. This
+    # non-root run is disclosed in the .lang in all 26
+    # languages and in the submission Remarks.
     entrypoint:
       - /bin/fake-gcs-server
       - -backend
