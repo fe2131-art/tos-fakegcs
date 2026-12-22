@@ -114,7 +114,7 @@ descript = "fake-gcs-server rulează un emulator local al API-ului JSON Google C
 [th-th]
 name = "fake-gcs-server"
 auth = "__PUBLISHER__"
-descript = ""
+descript = "fake-gcs-server runs a local emulator of the Google Cloud Storage JSON API in a single container on your TerraMaster NAS at http://<NAS>:18332/, packaged unmodified from the official fsouza/fake-gcs-server Docker Hub image (version 1.56.1; fake-gcs-server is BSD-2-Clause licensed and its name belongs to its owner; Google and Google Cloud Storage are trademarks of Google). It is an API only with no web interface, for development and testing: point your client library emulator host at that address with dummy credentials. There is no authentication at all: anyone who can reach the port can read, write and delete every bucket and object, so use it only on a trusted LAN over unencrypted HTTP, never expose it to the internet and never store real data or real credentials in it. Privacy: buckets and objects are stored only in the app data folder; anyone who can read it can read them, so protect and back it up, deleting it deletes all buckets and objects. Third-party API disclosure: this package sends no data to third-party APIs and never connects to Google; no analytics or telemetry is sent. Metadata links returned by the API point to 127.0.0.1:18332. First download about 25 MB."
 
 [vi-vn]
 name = "fake-gcs-server"
