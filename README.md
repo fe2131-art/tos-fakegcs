@@ -1,6 +1,6 @@
 # fakegcs for TOS 7 (TerraMaster App Center package)
 
-A TOS 7 Docker application package for fakegcs 1.56.1-1,
+A TOS 7 Docker application package for fakegcs 1.56.1-2,
 packaged unmodified from the official upstream Docker image.
 Official site: https://github.com/fsouza/fake-gcs-server
 Help / documentation: https://github.com/fsouza/fake-gcs-server
