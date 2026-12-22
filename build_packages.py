@@ -3,7 +3,7 @@
 import gzip, hashlib, io, json, re, tarfile
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-KEY = 'fakegcs'; APP_ID = 'fakegcs-fe2131art'; VERSION = '1.56.1-1'
+KEY = 'fakegcs'; APP_ID = 'fakegcs-fe2131art'; VERSION = '1.56.1-2'
 HOST_PORT = 18332; PUBLISHER = 'fe2131-art'
 HELP_URL = 'https://github.com/fsouza/fake-gcs-server'; OFFICIAL_URL = 'https://github.com/fsouza/fake-gcs-server'
 CATEGORY = 'Utilities'
